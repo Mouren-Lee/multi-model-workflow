@@ -26,33 +26,35 @@ Planner–Executor–Reviewer workflow for Claude Code: the main session plans, 
 一条命令自动下载安装（Windows PowerShell）：
 
 ```powershell
-irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1 | iex
+iex "& { $((irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1).TrimStart([char]0xFEFF)) }"
 ```
 
 cmd 中运行等价命令：
 
 ```cmd
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1 | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = (irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1).TrimStart([char]0xFEFF); iex $s"
 ```
 
 更新已安装版本（带 `-Force`）：
 
 ```powershell
-iex "& { $(irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1) } -Force"
+iex "& { $((irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1).TrimStart([char]0xFEFF)) } -Force"
 ```
 
 同时配置通道 B（dsh MCP，需要 Node.js）：
 
 ```powershell
-iex "& { $(irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1) } -WithDshMcp"
+iex "& { $((irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1).TrimStart([char]0xFEFF)) } -WithDshMcp"
 ```
 
 脚本会下载仓库 zip、校验 `SKILL.md` 后安装到 `%USERPROFILE%\.claude\skills\multi-model-workflow`，重启会话后生效。
 
-> 网络受限（无法直连 GitHub）时：先设置代理（如 `$env:HTTPS_PROXY = 'http://127.0.0.1:7890'`），或把 `install.ps1` 与仓库 zip 镜像到可访问的位置，再用 `-Source` 指向镜像 zip：
+> `TrimStart([char]0xFEFF)` 用于去掉脚本文件开头的 UTF-8 BOM——Windows PowerShell 5.1 需要 BOM 才能正确读取中文，而 BOM 直接进入 `iex` 会破坏解析。
+>
+> 网络受限（无法直连 GitHub）时：开启系统代理（FlClash 等客户端），或设置 `HTTPS_PROXY` 环境变量（脚本会显式使用），或把 `install.ps1` 与仓库 zip 镜像到可访问的位置，再用 `-Source` 指向镜像 zip：
 >
 > ```powershell
-> iex "& { $(irm <镜像上的 install.ps1 地址>) } -Source <镜像 zip 地址>"
+> iex "& { $((irm <镜像上的 install.ps1 地址>).TrimStart([char]0xFEFF)) } -Source <镜像 zip 地址>"
 > ```
 
 **备选：git clone**

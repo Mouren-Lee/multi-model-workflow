@@ -17,7 +17,7 @@
   额外配置通道 B：复制 dsh MCP 服务器到 ~/.dsh/dsh-mcp、安装依赖并尝试注册。
 
 .EXAMPLE
-  irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1 | iex
+  iex "& { $((irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1).TrimStart([char]0xFEFF)) }"
 
 .EXAMPLE
   .\install.ps1 -Force -WithDshMcp
@@ -39,9 +39,7 @@ function Write-Step([string]$Message) { Write-Host "==> $Message" }
 
 try {
   if ((Test-Path $target) -and (-not $Force)) {
-    Write-Host "已安装：$target"
-    Write-Host '使用 -Force 更新。'
-    exit 1
+    throw "已安装：$target`n使用 -Force 更新。"
   }
 
   New-Item -ItemType Directory -Path $temp -Force | Out-Null
@@ -51,27 +49,26 @@ try {
     if (Test-Path $Source) {
       Copy-Item -Path $Source -Destination $zip -Force
     } else {
-      Invoke-WebRequest -Uri $Source -OutFile $zip -UseBasicParsing
+      $iwr = @{ Uri = $Source; OutFile = $zip; UseBasicParsing = $true }
+      $proxy = if ($env:HTTPS_PROXY) { $env:HTTPS_PROXY } elseif ($env:HTTP_PROXY) { $env:HTTP_PROXY } else { $null }
+      if ($proxy) { $iwr['Proxy'] = $proxy }
+      Invoke-WebRequest @iwr
     }
   } catch {
-    Write-Host "下载失败：$($_.Exception.Message)"
-    Write-Host '请设置代理（$env:HTTPS_PROXY）或使用 -Source 指定镜像地址。'
-    exit 1
+    throw ("下载失败：{0}`n请配置系统代理（如 FlClash 开启系统代理）、设置 HTTPS_PROXY 环境变量，或使用 -Source 指定镜像地址。" -f $_.Exception.Message)
   }
 
   Write-Step '解压并校验'
   try {
     Expand-Archive -Path $zip -DestinationPath $temp -Force
   } catch {
-    Write-Host "解压失败：$($_.Exception.Message)"
-    exit 1
+    throw "解压失败：$($_.Exception.Message)"
   }
   $root = Get-ChildItem -Path $temp -Directory |
     Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } |
     Select-Object -First 1
   if (-not $root) {
-    Write-Host '压缩包中未找到 SKILL.md，已中止（现有安装未改动）。'
-    exit 1
+    throw '压缩包中未找到 SKILL.md，已中止（现有安装未改动）。'
   }
 
   Write-Step "安装到 $target"
@@ -124,7 +121,6 @@ try {
   Write-Host ''
   Write-Host "安装完成：$target"
   Write-Host '重启 Claude Code 会话后生效。'
-  exit 0
 } finally {
   Remove-Item -Recurse -Force $temp -ErrorAction SilentlyContinue
 }
