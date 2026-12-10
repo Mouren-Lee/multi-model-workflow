@@ -158,5 +158,6 @@ vite.config.ts.timestamp-*
 
 # Local agent/tool files — not published
 .codegraph/
+.superpowers/
 CLAUDE.md
 docs/
