@@ -23,7 +23,39 @@ Planner–Executor–Reviewer workflow for Claude Code: the main session plans, 
 
 ## 安装
 
-把本仓库整个目录复制到 Claude Code 的 skills 目录：
+一条命令自动下载安装（Windows PowerShell）：
+
+```powershell
+irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1 | iex
+```
+
+cmd 中运行等价命令：
+
+```cmd
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1 | iex"
+```
+
+更新已安装版本（带 `-Force`）：
+
+```powershell
+iex "& { $(irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1) } -Force"
+```
+
+同时配置通道 B（dsh MCP，需要 Node.js）：
+
+```powershell
+iex "& { $(irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1) } -WithDshMcp"
+```
+
+脚本会下载仓库 zip、校验 `SKILL.md` 后安装到 `%USERPROFILE%\.claude\skills\multi-model-workflow`，重启会话后生效。
+
+> 网络受限（无法直连 GitHub）时：先设置代理（如 `$env:HTTPS_PROXY = 'http://127.0.0.1:7890'`），或把 `install.ps1` 与仓库 zip 镜像到可访问的位置，再用 `-Source` 指向镜像 zip：
+>
+> ```powershell
+> iex "& { $(irm <镜像上的 install.ps1 地址>) } -Source <镜像 zip 地址>"
+> ```
+
+**备选：git clone**
 
 ```powershell
 # Windows
@@ -57,6 +89,7 @@ git clone https://github.com/Mouren-Lee/multi-model-workflow.git ~/.claude/skill
 ```
 multi-model-workflow/
 ├── SKILL.md                 # 工作流主体（触发后加载）
+├── install.ps1              # 一条命令安装脚本
 ├── references/
 │   └── setup.md             # 换机/换环境配置清单（dsh MCP 安装、注册、路径覆盖）
 └── scripts/
