@@ -60,6 +60,12 @@ try {
 
   Write-Step '解压并校验'
   try {
+    # 固定用宿主自带的 Archive 模块：PSModulePath 若混入其它 PowerShell 版本的
+    # 模块目录（如从 PowerShell 7 环境经 cmd 启动），5.1 会加载不兼容的版本。
+    $archiveModule = Join-Path $PSHOME 'Modules\Microsoft.PowerShell.Archive'
+    if (Test-Path $archiveModule) {
+      Import-Module $archiveModule -ErrorAction SilentlyContinue
+    }
     Expand-Archive -Path $zip -DestinationPath $temp -Force
   } catch {
     throw "解压失败：$($_.Exception.Message)"
