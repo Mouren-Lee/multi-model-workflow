@@ -47,7 +47,7 @@ iex "& { $((irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflo
 iex "& { $((irm https://raw.githubusercontent.com/Mouren-Lee/multi-model-workflow/main/install.ps1).TrimStart([char]0xFEFF)) } -WithDshMcp"
 ```
 
-脚本会下载仓库 zip、校验 `SKILL.md` 后安装到 `%USERPROFILE%\.claude\skills\multi-model-workflow`，重启会话后生效。
+脚本会下载仓库 zip、校验 `SKILL.md` 后安装到 `%USERPROFILE%\.claude\skills\multi-model-workflow`（设置了 `CLAUDE_CONFIG_DIR` 时安装到 `$CLAUDE_CONFIG_DIR\skills\multi-model-workflow`），重启会话后生效。
 
 > `TrimStart([char]0xFEFF)` 用于去掉脚本文件开头的 UTF-8 BOM——Windows PowerShell 5.1 需要 BOM 才能正确读取中文，而 BOM 直接进入 `iex` 会破坏解析。
 >

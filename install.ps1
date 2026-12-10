@@ -5,7 +5,8 @@
 
 .DESCRIPTION
   下载仓库 zip（默认 GitHub main 分支），校验 SKILL.md 后安装到
-  %USERPROFILE%\.claude\skills\multi-model-workflow。
+  %USERPROFILE%\.claude\skills\multi-model-workflow；设置了 CLAUDE_CONFIG_DIR
+  时安装到 %CLAUDE_CONFIG_DIR%\skills\multi-model-workflow。
 
 .PARAMETER Force
   覆盖已存在的安装（用于更新）。
@@ -31,7 +32,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$target = Join-Path $env:USERPROFILE '.claude\skills\multi-model-workflow'
+$claudeDir = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.claude' }
+$target = Join-Path $claudeDir 'skills\multi-model-workflow'
 $temp = Join-Path $env:TEMP ('mmw-install-' + [guid]::NewGuid().ToString('N'))
 $zip = Join-Path $temp 'repo.zip'
 
