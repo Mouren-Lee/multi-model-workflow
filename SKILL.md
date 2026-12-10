@@ -224,3 +224,26 @@ $rows | Group-Object agent, model, kind | ForEach-Object {
 - 2026-12-10 | Skill 端到端测试（主会话 qwen4-max + DSH deepseek-v4.1-flash，写脚本+跑脚本任务） | 一次通过。DSH 6 次调用 fresh in 16,155 + out 1,608，credits=0；主会话 4 次 8.26 credits，分类器 5 次 12.21（占 60%）。**审查教训：`Measure-Object -Line` 不计空行，与"总行数（含空行）"口径不一致会误判执行器结果错误——机械审查的统计口径必须与规格一致，先怀疑自己的核查命令再打回。**
 
 > 若所在工作区存在 `Doc/MULTI_MODEL_WORKFLOW.md`（本用户工作区的完整实测记录），可参考其中的推导与数据；其他环境可忽略。
+
+---
+
+## 10. 与 superpowers 等流程技能配合
+
+superpowers（brainstorm → plan → TDD → 审查 → 收尾）管**流程与质量**，本 Skill 管**执行**（谁做、按什么规格、怎么审）。两者可组合，但**同一计划只能有一个执行器**。
+
+| superpowers 环节 | 本 Skill 对应物 |
+|------|------|
+| writing-plans 的任务结构（Files / Interfaces / 步骤 / Expected） | 第 4 节规格模板，可 1:1 翻译 |
+| executing-plans / subagent-driven-development 的执行者 | 通道 A / B——二选一，不可同时驱动 |
+| TDD 的 RED→GREEN 证据 | 第 5 节机械审查：返回格式必须要求「附失败测试输出」 |
+| 最终整分支审查 | 第 5 节 diff 审查 + 抽查；整分支审查只做一次，不重复 |
+| ledger 的 Ruling 纪律 | 审查结论：通过 / 打回（附具体修改点）/ 升级 |
+
+推荐分工：superpowers 负责规划与 ledger；每个任务按第 1 节分流——可机械验收且量大 → 派发，小任务/需判断 → 主会话 inline；审查走第 5 节并记入 ledger；收尾做一次整分支审查后 finishing-a-development-branch。
+
+**摩擦点：**
+
+1. **执行权唯一**：inline、子代理、`dsh_run` 三者不能同时驱动一个计划。
+2. **TDD 证据链**：DSH 过程不可见，规格必须显式要求先展示失败测试输出，否则退化为测试后补。
+3. **`dsh_run` 逐次授权**（第 3 节硬规则 3）：长计划会频繁打断；任务多时通道 A 更顺，通道 B 留给大批量隔离任务。
+4. **触发冲突**：两个 Skill 的 description 都宽（「补测试」「批量重构」双方都会命中），会话里要显式指定分工。
